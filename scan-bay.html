@@ -1,0 +1,919 @@
+<title>Scan Bay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #f2f5f4;
+    --surface: #ffffff;
+    --surface-2: #e8edec;
+    --ink: #12191b;
+    --ink-muted: #57696b;
+    --border: #d7dedc;
+    --accent: #0d7d84;
+    --accent-ink: #ffffff;
+    --accent-soft: #dcf1ef;
+    --block: #b3261e;
+    --block-soft: #fbe4e2;
+    --warn: #8a5d00;
+    --warn-soft: #faecce;
+    --info: #2f5f92;
+    --info-soft: #e2ecf7;
+    --shadow: 0 1px 2px rgba(20,30,30,0.07), 0 10px 26px -14px rgba(20,30,30,0.22);
+    --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0d1315;
+      --surface: #141c1e;
+      --surface-2: #1b2528;
+      --ink: #e8edec;
+      --ink-muted: #93a5a4;
+      --border: #263335;
+      --accent: #3ddbcd;
+      --accent-ink: #06201d;
+      --accent-soft: #123634;
+      --block: #ff7a70;
+      --block-soft: #33191a;
+      --warn: #f0b93d;
+      --warn-soft: #332405;
+      --info: #86b7ee;
+      --info-soft: #16283a;
+      --shadow: 0 1px 2px rgba(0,0,0,0.45), 0 14px 30px -16px rgba(0,0,0,0.65);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0d1315;
+    --surface: #141c1e;
+    --surface-2: #1b2528;
+    --ink: #e8edec;
+    --ink-muted: #93a5a4;
+    --border: #263335;
+    --accent: #3ddbcd;
+    --accent-ink: #06201d;
+    --accent-soft: #123634;
+    --block: #ff7a70;
+    --block-soft: #33191a;
+    --warn: #f0b93d;
+    --warn-soft: #332405;
+    --info: #86b7ee;
+    --info-soft: #16283a;
+    --shadow: 0 1px 2px rgba(0,0,0,0.45), 0 14px 30px -16px rgba(0,0,0,0.65);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 5rem;
+  }
+
+  .site-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0 1.75rem;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: 0.01em;
+  }
+  .brand-mark {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--accent);
+    flex: none;
+  }
+  .site-header .tag {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .hero { padding: 0.5rem 0 2.25rem; }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 6vw, 4.1rem);
+    line-height: 0.96;
+    letter-spacing: 0.002em;
+    margin: 0 0 0.65rem;
+    text-wrap: balance;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .hero p.lede {
+    max-width: 46ch;
+    color: var(--ink-muted);
+    font-size: 1.05rem;
+    margin: 0 0 1.6rem;
+  }
+  .hero p.lede strong { color: var(--ink); font-weight: 600; }
+
+  .checks-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.4rem 0 0;
+  }
+  .check-chip {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 0.32rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--ink-muted);
+    background: var(--surface);
+  }
+
+  /* dropzone */
+  .dropzone {
+    position: relative;
+    margin-top: 1.75rem;
+    border: 2px dashed var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    padding: 3rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .dropzone:hover, .dropzone:focus-visible {
+    border-color: var(--accent);
+  }
+  .dropzone:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .dropzone.dragover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .dropzone .scan-line {
+    position: absolute;
+    left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    top: 0;
+    opacity: 0;
+  }
+  .dropzone.dragover .scan-line, .dropzone.scanning .scan-line {
+    opacity: 1;
+    animation: sweep 1.6s linear infinite;
+  }
+  @keyframes sweep {
+    0% { top: 8%; }
+    50% { top: 92%; }
+    100% { top: 8%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dropzone .scan-line { animation: none !important; opacity: 0.6; top: 50%; }
+  }
+  .dropzone svg { width: 3.1rem; height: 3.1rem; color: var(--accent); }
+  .dropzone .dz-title { font-weight: 600; font-size: 1.05rem; }
+  .dropzone .dz-sub { color: var(--ink-muted); font-size: 0.9rem; }
+  .dropzone .dz-btn {
+    margin-top: 0.4rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .dropzone .dz-btn:hover { border-color: var(--accent); }
+
+  .privacy-note {
+    margin-top: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+  .privacy-note svg { width: 1rem; height: 1rem; flex: none; margin-top: 0.15rem; color: var(--accent); }
+
+  /* progress */
+  #progress {
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.3rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  #progress .prow { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 0.55rem; }
+  .bar-track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.12s linear; }
+
+  /* results */
+  #results { margin-top: 2.5rem; }
+
+  .verdict {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.35rem 1.6rem;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    margin-bottom: 1.6rem;
+  }
+  .verdict.safe { border-color: var(--accent); background: var(--accent-soft); }
+  .verdict.block { border-color: var(--block); background: var(--block-soft); }
+  .verdict-stamp {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: 0.03em;
+    padding: 0.3rem 0.9rem;
+    border: 3px solid currentColor;
+    border-radius: 8px;
+    transform: rotate(-3deg);
+    white-space: nowrap;
+  }
+  .verdict.safe .verdict-stamp { color: var(--accent); }
+  .verdict.block .verdict-stamp { color: var(--block); }
+  .verdict-reason { font-size: 0.95rem; color: var(--ink); }
+  .verdict-reason .sub { display: block; color: var(--ink-muted); font-size: 0.85rem; margin-top: 0.2rem; }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.4rem;
+  }
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+  }
+  .stat-tile .n { font-family: var(--font-mono); font-weight: 600; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .stat-tile .l { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+  .stat-tile.block { border-left-color: var(--block); }
+  .stat-tile.warn { border-left-color: var(--warn); }
+  .stat-tile.info { border-left-color: var(--info); }
+
+  .filter-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .filter-chip {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.02em;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .filter-chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--ground);
+    border-color: var(--ink);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  table.findings { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
+  table.findings th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  table.findings td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.findings tr:last-child td { border-bottom: none; }
+  .sev-pill {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .sev-pill.BLOCK { background: var(--block-soft); color: var(--block); }
+  .sev-pill.WARN  { background: var(--warn-soft); color: var(--warn); }
+  .sev-pill.INFO  { background: var(--info-soft); color: var(--info); }
+  .loc { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink); white-space: nowrap; }
+  .loc .ln { color: var(--ink-muted); }
+  .finding-msg { color: var(--ink); }
+  .finding-fix { color: var(--ink-muted); font-size: 0.85rem; }
+  .snippet { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted); display: block; margin-top: 0.2rem; }
+
+  .reset-row { margin-top: 1.4rem; }
+  .btn-secondary {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  .empty-note {
+    padding: 1.1rem 1.3rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    font-size: 0.92rem;
+    margin-bottom: 1.4rem;
+  }
+
+  footer.page-footer {
+    margin-top: 3rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.4rem;
+  }
+  details.limits summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  details.limits[open] summary { margin-bottom: 0.6rem; }
+  details.limits ul { margin: 0.4rem 0 0; padding-left: 1.2rem; color: var(--ink-muted); font-size: 0.88rem; }
+  details.limits li { margin-bottom: 0.3rem; }
+  footer.page-footer .colophon {
+    margin-top: 1.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  [hidden] { display: none !important; }
+</style>
+
+<div class="wrap">
+
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2.5" y="5" width="19" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M2.5 9.5H21.5" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M6 14.5H14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      Scan Bay
+    </div>
+    <div class="tag">local scan &middot; nothing uploaded</div>
+  </header>
+
+  <section class="hero">
+    <h1>Drop your folder<br>at the <em>bay</em>.</h1>
+    <p class="lede">Scan Bay checks a project folder for secrets, leaked credentials and files that shouldn't leave your machine &mdash; <strong>entirely inside this browser tab.</strong> The scan runs as local JavaScript; your files are never uploaded anywhere.</p>
+
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop a project folder here to scan it, or press Enter to choose one">
+      <div class="scan-line" aria-hidden="true"></div>
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M3 8.5V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <div class="dz-title">Drag a folder here</div>
+      <div class="dz-sub">or</div>
+      <button type="button" class="dz-btn" id="chooseBtn">Choose a folder</button>
+      <input type="file" id="fileInput" webkitdirectory directory multiple hidden>
+    </div>
+
+    <div class="privacy-note">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <span>No network requests are made by this page. Everything below happens in memory, on this device.</span>
+    </div>
+
+    <div class="checks-row">
+      <span class="check-chip">API keys &amp; tokens</span>
+      <span class="check-chip">.env / private keys</span>
+      <span class="check-chip">gitignore gaps</span>
+      <span class="check-chip">risky code patterns</span>
+      <span class="check-chip">leaked local paths</span>
+    </div>
+  </section>
+
+  <section id="progress" hidden>
+    <div class="prow"><span id="progressLabel">Scanning&hellip;</span><span id="progressCount">0 / 0</span></div>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+  </section>
+
+  <section id="results" hidden>
+    <div id="verdict" class="verdict"></div>
+    <div class="stat-row" id="statRow"></div>
+    <div class="filter-row" id="filterRow"></div>
+    <div class="table-scroll">
+      <table class="findings">
+        <thead>
+          <tr><th style="width:5.5rem">Severity</th><th>Location</th><th>Finding</th><th>Fix</th></tr>
+        </thead>
+        <tbody id="findingsBody"></tbody>
+      </table>
+    </div>
+    <div class="reset-row">
+      <button type="button" class="btn-secondary" id="resetBtn">Scan another folder</button>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <details class="limits">
+      <summary>What this checks &mdash; and what it doesn't</summary>
+      <ul>
+        <li>Pattern-based only: it matches known secret/credential shapes and risky-code signatures, not the contextual judgment an LLM review gives. False positives and misses are both possible &mdash; treat this as a fast first pass, not a guarantee.</li>
+        <li>No git access from a browser drop: it scans the files as they sit on disk, not your commit history. A secret added and later removed in a commit won't show up here the way it would locally.</li>
+        <li>No registry lookups: dependency/typosquat checks need a network call, which this page deliberately never makes. Verify packages yourself.</li>
+        <li>Doesn't rewrite anything: this is read-only. For the commit-message cleanup and AI-tone pass, use the <code>/pre-push</code> command in Claude Code against the real repo.</li>
+        <li><code>.gitignore</code> matching is a best-effort glob match, not git's exact algorithm.</li>
+      </ul>
+    </details>
+    <div class="colophon">Companion to the <code>/pre-push</code> Claude Code command &middot; runs locally, checks nothing home</div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "out", "venv", ".venv", "env",
+    "__pycache__", ".pytest_cache", ".cache", ".next", ".nuxt", "target", "vendor", ".turbo", ".parcel-cache"]);
+  var BINARY_EXT = new Set(["png","jpg","jpeg","gif","webp","ico","bmp","tiff","svg","pdf","zip","tar","gz",
+    "7z","rar","woff","woff2","ttf","otf","eot","mp3","mp4","mov","avi","mkv","wasm","exe","dll","so","dylib",
+    "class","jar","node","bin","dat","db","sqlite","sqlite3","lock","p12","pfx"]);
+  var MAX_FILE_BYTES = 2 * 1024 * 1024;
+  var MAX_FILES = 6000;
+  var SOURCE_EXT = new Set(["js","jsx","ts","tsx","mjs","cjs","py","rb","go","php","java","cs","c","cpp","h",
+    "hpp","kt","swift","rs","scala","vue","svelte","yml","yaml","json","env","conf","cfg","ini","toml","sh",
+    "bash","ps1","html","css","scss","md","txt"]);
+
+  var HEAVY_PATTERNS = [
+    { seg: "node_modules", label: "node_modules/", sev: "WARN" },
+    { seg: ".venv", label: ".venv/", sev: "WARN" },
+    { seg: "venv", label: "venv/", sev: "WARN" },
+    { seg: "dist", label: "dist/", sev: "WARN" },
+    { seg: "build", label: "build/", sev: "WARN" },
+    { seg: "__pycache__", label: "__pycache__/", sev: "WARN" },
+    { seg: ".cache", label: ".cache/", sev: "WARN" }
+  ];
+
+  var SECRET_RULES = [
+    { name: "AWS access key ID", sev: "BLOCK", re: /\bAKIA[0-9A-Z]{16}\b/, fix: "Revoke the key in IAM and rotate — an AWS key must never live in source." },
+    { name: "Google API key", sev: "BLOCK", re: /\bAIza[0-9A-Za-z\-_]{35}\b/, fix: "Rotate the key in Google Cloud Console and load it from an untracked env var." },
+    { name: "Private key block", sev: "BLOCK", re: /-----BEGIN (RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/, fix: "Remove the key file from the repo and rotate the keypair — treat it as compromised." },
+    { name: "Slack token", sev: "BLOCK", re: /\bxox[baprs]-[0-9A-Za-z-]{10,}\b/, fix: "Revoke in Slack app settings and reissue." },
+    { name: "GitHub token", sev: "BLOCK", re: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/, fix: "Revoke in GitHub Developer Settings and reissue." },
+    { name: "Stripe live key", sev: "BLOCK", re: /\bsk_live_[0-9a-zA-Z]{16,}\b/, fix: "Roll the key in the Stripe dashboard immediately." },
+    { name: "Database URL with embedded credentials", sev: "BLOCK", re: /(mongodb(\+srv)?|postgres(ql)?|mysql|redis):\/\/[^:\/\s"']+:[^@\/\s"']+@[^\/\s"']+/i, fix: "Move the connection string to an untracked env var and rotate the DB password." },
+    { name: "Basic auth credentials in URL", sev: "BLOCK", re: /:\/\/[^\/\s:@"']+:[^\/\s@"']+@[^\/\s"']+/, fix: "Strip credentials from the URL and use a secrets manager or env var." },
+    { name: "JWT", sev: "WARN", re: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/, fix: "Confirm this is a fixture/example token, not a real live session token." },
+    { name: "Slack/Discord webhook URL", sev: "BLOCK", re: /(hooks\.slack\.com\/services\/[A-Za-z0-9\/]+|discord(app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+)/, fix: "Regenerate the webhook and load the URL from config, not source." },
+    { name: "Generic secret assignment", sev: "BLOCK", re: /\b(secret|token|api[_-]?key|access[_-]?key|client[_-]?secret|auth[_-]?key)\b\s*[:=]\s*["'][A-Za-z0-9\-_\/+=]{12,}["']/i, fix: "Move the value to an untracked env var and rotate it if it's real." },
+    { name: "Password assignment", sev: "WARN", re: /\b(password|passwd|pwd)\b\s*[:=]\s*["'][^"'\s]{6,}["']/i, fix: "Confirm this isn't a live credential; move real passwords to env vars." }
+  ];
+
+  var ENV_PLACEHOLDER = /^(changeme|xxx+|todo|your[-_]?\w*|example|placeholder|redacted|<.*>|\$\{.*\}|none|null|""|'')$/i;
+  var ENV_ASSIGNMENT_RULES = [
+    { name: "Populated secret in .env file", sev: "BLOCK",
+      re: /^\s*[A-Z0-9_]*(KEY|SECRET|TOKEN|PASSWORD|PWD|CREDENTIAL|AUTH)[A-Z0-9_]*\s*=\s*(.+?)\s*$/i,
+      fix: "Keep real values out of a tracked .env — commit a .env.example with placeholders instead.",
+      valueGroup: 2 }
+  ];
+
+  var PERSONAL_RULES = [
+    { name: "Local path leaks OS username", sev: "WARN", re: /(\/Users\/[A-Za-z0-9_.\-]+|\/home\/[A-Za-z0-9_.\-]+|C:\\Users\\[A-Za-z0-9_ .\-]+)/, fix: "Use a relative path or an env var instead of an absolute local path." },
+    { name: "Internal/private IP address", sev: "INFO", re: /\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b/, fix: "Confirm this internal address is meant to be public; replace with a placeholder if not." },
+    { name: "Email address", sev: "INFO", re: /\b[A-Za-z0-9._%+-]+@(?!example\.(com|org|net)|test\.(com|org)|domain\.com|yourcompany\.com)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/, fix: "Check whether this is a real person's address in a seed/fixture file." }
+  ];
+
+  var RISKY_CODE_RULES = [
+    { name: "eval() on dynamic input", sev: "WARN", re: /\beval\s*\(/, fix: "Avoid eval on anything derived from user input; use a safe parser instead." },
+    { name: "CORS wildcard", sev: "WARN", re: /(Access-Control-Allow-Origin['"]?\s*[:=]\s*['"]\*|origin\s*:\s*['"]\*['"])/, fix: "Restrict CORS to an explicit allow-list of origins." },
+    { name: "Sensitive value logged", sev: "WARN", re: /\b(console\.(log|debug|info)|print|logger\.(debug|info))\s*\([^)]*\b(password|secret|token|apikey|api_key|auth)\b/i, fix: "Remove or redact the sensitive field before logging." },
+    { name: "Debug flag left on", sev: "INFO", re: /\b(DEBUG\s*=\s*True|debug\s*:\s*true)\b/, fix: "Confirm debug mode is disabled in production config." },
+    { name: "Auth check disabled or backdoor marker", sev: "WARN", re: /\b(bypass_auth|admin_backdoor|skip_auth_check|TODO:?\s*(remove|disable)\s*auth)\b/i, fix: "Remove the bypass or backdoor before shipping." }
+  ];
+
+  var TRACKED_FILE_RULES = [
+    { name: "Private key or credential file", sev: "BLOCK", test: function (p) { return /\.(pem|key|p12|pfx|ppk)$/i.test(p) || /(^|\/)id_(rsa|dsa|ecdsa|ed25519)$/.test(p); }, fix: "Remove this key/cert file from the repo and rotate the credential — never track private keys, even if content scanning can't read it." },
+    { name: ".DS_Store", sev: "WARN", test: function (p) { return /(^|\/)\.DS_Store$/.test(p); }, fix: "Add .DS_Store to .gitignore." },
+    { name: "Log file", sev: "WARN", test: function (p) { return /\.log$/i.test(p); }, fix: "Add *.log to .gitignore." },
+    { name: "Local database file", sev: "WARN", test: function (p) { return /\.(sqlite3?|db)$/i.test(p); }, fix: "Add local DB files to .gitignore; don't ship real data." },
+    { name: "Env file with real values", sev: "WARN", test: function (p) { return /(^|\/)\.env(\.[a-z]+)?$/i.test(p) && !/\.example$|\.sample$|\.template$/i.test(p); }, fix: "Add this exact filename to .gitignore and commit a .env.example instead." },
+    { name: "Large binary file", sev: "WARN", test: function (p, size) { return size > 1024 * 1024 && !/\.(md|txt)$/i.test(p); }, fix: "Use Git LFS or exclude this asset instead of committing it directly." },
+    { name: "IDE workspace state", sev: "INFO", test: function (p) { return /(^|\/)\.vscode\/settings\.json$|(^|\/)\.idea\/workspace\.xml$/.test(p); }, fix: "Add machine-specific IDE state to .gitignore; keep only shared config." }
+  ];
+
+  function redact(match) {
+    if (match.length <= 4) return "\u2022\u2022\u2022";
+    var dots = Math.min(match.length - 4, 20);
+    return "\u2022".repeat(dots) + match.slice(-4);
+  }
+
+  function extOf(path) {
+    var m = /\.([A-Za-z0-9]+)$/.exec(path);
+    return m ? m[1].toLowerCase() : "";
+  }
+
+  function baseName(path) {
+    var parts = path.split("/");
+    return parts[parts.length - 1];
+  }
+
+  function isEnvFile(name) {
+    return /^\.env(\.[a-z0-9]+)?$/i.test(name) && !/\.(example|sample|template)$/i.test(name);
+  }
+
+  function pathHasSkippedSegment(path) {
+    var segs = path.split("/");
+    for (var i = 0; i < segs.length - 1; i++) {
+      if (SKIP_DIRS.has(segs[i])) return segs[i];
+    }
+    return null;
+  }
+
+  // --- gitignore (best-effort) ---
+  function compileGitignore(text) {
+    var rules = [];
+    text.split(/\r?\n/).forEach(function (raw) {
+      var p = raw.trim();
+      if (!p || p.startsWith("#")) return;
+      var negate = false;
+      if (p.startsWith("!")) { negate = true; p = p.slice(1); }
+      var anchored = p.startsWith("/");
+      if (anchored) p = p.slice(1);
+      var dirOnly = p.endsWith("/");
+      if (dirOnly) p = p.slice(0, -1);
+      if (!p) return;
+      var esc = p.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+      esc = esc.replace(/\*\*/g, "\u0001");
+      esc = esc.replace(/\*/g, "[^/]*");
+      esc = esc.replace(/\u0001/g, ".*");
+      esc = esc.replace(/\?/g, "[^/]");
+      var prefix = anchored ? "^" : "(^|.*\\/)";
+      var regex = new RegExp(prefix + esc + "(\\/.*)?$");
+      rules.push({ regex: regex, negate: negate });
+    });
+    return rules;
+  }
+
+  function isIgnored(path, rules) {
+    var ignored = false;
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i].regex.test(path)) ignored = !rules[i].negate;
+    }
+    return ignored;
+  }
+
+  // --- file collection ---
+  function readEntry(entry, base) {
+    return new Promise(function (resolve) {
+      if (entry.isFile) {
+        entry.file(function (file) { resolve([{ path: base + entry.name, file: file }]); }, function () { resolve([]); });
+      } else if (entry.isDirectory) {
+        if (SKIP_DIRS.has(entry.name)) { resolve([{ path: base + entry.name + "/", file: null, dirOnly: true }]); return; }
+        var reader = entry.createReader();
+        var all = [];
+        (function readBatch() {
+          reader.readEntries(function (entries) {
+            if (!entries.length) {
+              Promise.all(all.map(function (e) { return readEntry(e, base + entry.name + "/"); }))
+                .then(function (nested) { resolve([].concat.apply([], nested)); });
+            } else {
+              all = all.concat(entries);
+              readBatch();
+            }
+          }, function () { resolve([]); });
+        })();
+      } else {
+        resolve([]);
+      }
+    });
+  }
+
+  function stripCommonRoot(files) {
+    if (!files.length) return files;
+    var first = files[0].path.split("/")[0];
+    var allShare = files.every(function (f) { return f.path.split("/")[0] === first; });
+    if (!allShare) return files;
+    return files.map(function (f) {
+      var idx = f.path.indexOf("/");
+      return { path: idx === -1 ? f.path : f.path.slice(idx + 1), file: f.file };
+    }).filter(function (f) { return f.path.length > 0; });
+  }
+
+  // --- UI wiring ---
+  var dropzone = document.getElementById("dropzone");
+  var fileInput = document.getElementById("fileInput");
+  var chooseBtn = document.getElementById("chooseBtn");
+  var progressEl = document.getElementById("progress");
+  var progressLabel = document.getElementById("progressLabel");
+  var progressCount = document.getElementById("progressCount");
+  var barFill = document.getElementById("barFill");
+  var resultsEl = document.getElementById("results");
+  var verdictEl = document.getElementById("verdict");
+  var statRow = document.getElementById("statRow");
+  var filterRow = document.getElementById("filterRow");
+  var findingsBody = document.getElementById("findingsBody");
+  var resetBtn = document.getElementById("resetBtn");
+
+  chooseBtn.addEventListener("click", function (e) { e.stopPropagation(); fileInput.click(); });
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  dropzone.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  dropzone.addEventListener("dragover", function (e) { e.preventDefault(); dropzone.classList.add("dragover"); });
+  dropzone.addEventListener("dragleave", function () { dropzone.classList.remove("dragover"); });
+  dropzone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    var items = e.dataTransfer.items;
+    var entries = [];
+    for (var i = 0; i < items.length; i++) {
+      var entry = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry();
+      if (entry) entries.push(entry);
+    }
+    if (!entries.length) return;
+    Promise.all(entries.map(function (en) { return readEntry(en, ""); }))
+      .then(function (nested) { runScan(stripCommonRoot([].concat.apply([], nested))); });
+  });
+  fileInput.addEventListener("change", function (e) {
+    var files = Array.prototype.slice.call(e.target.files).map(function (f) {
+      return { path: f.webkitRelativePath || f.name, file: f };
+    });
+    runScan(stripCommonRoot(files));
+    fileInput.value = "";
+  });
+  resetBtn.addEventListener("click", function () {
+    resultsEl.hidden = true;
+    findingsBody.innerHTML = "";
+    dropzone.classList.remove("scanning");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  function sleep0() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  function runScan(files) {
+    resultsEl.hidden = true;
+    findingsBody.innerHTML = "";
+    dropzone.classList.add("scanning");
+    progressEl.hidden = false;
+
+    var scannable = files.filter(function (f) { return f.file; });
+    var total = Math.min(scannable.length, MAX_FILES);
+    var truncated = scannable.length > MAX_FILES;
+    scannable = scannable.slice(0, MAX_FILES);
+
+    var gitignoreRules = [];
+    var gitignoreFound = false;
+    var findings = [];
+    var heavyFound = {};
+
+    files.forEach(function (f) {
+      HEAVY_PATTERNS.forEach(function (h) {
+        if (f.path.split("/").indexOf(h.seg) !== -1) heavyFound[h.seg] = h;
+      });
+    });
+
+    var gi = scannable.find(function (f) { return f.path === ".gitignore"; });
+
+    function afterGitignore() {
+      processFiles();
+    }
+
+    if (gi) {
+      gitignoreFound = true;
+      gi.file.text().then(function (text) {
+        gitignoreRules = compileGitignore(text);
+        afterGitignore();
+      });
+    } else {
+      afterGitignore();
+    }
+
+    function processFiles() {
+      var i = 0;
+      function step() {
+        var batchEnd = Math.min(i + 40, scannable.length);
+        var batchPromises = [];
+        for (; i < batchEnd; i++) {
+          batchPromises.push(scanOne(scannable[i]));
+        }
+        Promise.all(batchPromises).then(function () {
+          progressCount.textContent = i + " / " + total;
+          barFill.style.width = Math.round((i / total) * 100) + "%";
+          if (i < scannable.length) {
+            sleep0().then(step);
+          } else {
+            finish();
+          }
+        });
+      }
+      if (!scannable.length) { finish(); return; }
+      step();
+    }
+
+    function scanOne(entry) {
+      var path = entry.path;
+      var file = entry.file;
+      var ext = extOf(path);
+      var name = baseName(path);
+
+      TRACKED_FILE_RULES.forEach(function (rule) {
+        if (rule.test(path, file.size)) {
+          if (!gitignoreFound || !isIgnored(path, gitignoreRules)) {
+            findings.push({ sev: rule.sev, path: path, line: null, msg: rule.name + " is present" + (gitignoreFound ? " and not covered by .gitignore" : ""), fix: rule.fix, snippet: null });
+          }
+        }
+      });
+
+      if (BINARY_EXT.has(ext) || file.size > MAX_FILE_BYTES) return Promise.resolve();
+      if (!SOURCE_EXT.has(ext) && ext !== "" && !/^\.?env/.test(name.toLowerCase()) && !/^dockerfile$/i.test(name)) {
+        if (file.size > 256 * 1024) return Promise.resolve();
+      }
+
+      return file.text().then(function (text) {
+        var lines = text.split(/\r?\n/);
+        for (var li = 0; li < lines.length; li++) {
+          var line = lines[li];
+          if (line.length > 4000) continue;
+          scanLine(SECRET_RULES, line, path, li + 1, findings);
+          scanLine(PERSONAL_RULES, line, path, li + 1, findings);
+          if (SOURCE_EXT.has(ext)) scanLine(RISKY_CODE_RULES, line, path, li + 1, findings);
+          if (isEnvFile(name)) scanLine(ENV_ASSIGNMENT_RULES, line, path, li + 1, findings);
+        }
+      }).catch(function () {});
+    }
+
+    function scanLine(rules, line, path, lineNo, out) {
+      for (var r = 0; r < rules.length; r++) {
+        var rule = rules[r];
+        var m = rule.re.exec(line);
+        if (m) {
+          if (rule.valueGroup) {
+            var val = (m[rule.valueGroup] || "").replace(/^["']|["']$/g, "");
+            if (!val || ENV_PLACEHOLDER.test(val)) continue;
+          }
+          out.push({
+            sev: rule.sev,
+            path: path,
+            line: lineNo,
+            msg: rule.name + " detected",
+            fix: rule.fix,
+            snippet: rule.name.indexOf("Private key") !== -1 ? "(key contents redacted)" : redact(m[0])
+          });
+        }
+      }
+    }
+
+    function finish() {
+      Object.keys(heavyFound).forEach(function (seg) {
+        var h = heavyFound[seg];
+        var covered = gitignoreFound && isIgnored(seg + "/", gitignoreRules);
+        if (!covered) {
+          findings.push({ sev: h.sev, path: h.label, line: null, msg: h.label + " found in the dropped folder", fix: gitignoreFound ? "Add " + h.label + " to .gitignore." : "Create a .gitignore covering " + h.label + " and other build/dependency output.", snippet: null });
+        }
+      });
+
+      if (!gitignoreFound) {
+        findings.push({ sev: "WARN", path: "(repo root)", line: null, msg: "No .gitignore file found", fix: "Add a .gitignore covering dependency/build output, .env files, and OS/IDE cruft.", snippet: null });
+      }
+
+      if (truncated) {
+        findings.push({ sev: "INFO", path: "(scan)", line: null, msg: "Only the first " + MAX_FILES + " files were scanned", fix: "Run against a smaller subfolder for full coverage of very large repos.", snippet: null });
+      }
+
+      progressEl.hidden = true;
+      dropzone.classList.remove("scanning");
+      render(findings, total);
+    }
+  }
+
+  var SEV_ORDER = { BLOCK: 0, WARN: 1, INFO: 2 };
+  var activeFilter = "ALL";
+
+  function render(findings, filesScanned) {
+    findings.sort(function (a, b) { return SEV_ORDER[a.sev] - SEV_ORDER[b.sev]; });
+
+    var counts = { BLOCK: 0, WARN: 0, INFO: 0 };
+    findings.forEach(function (f) { counts[f.sev]++; });
+
+    verdictEl.className = "verdict " + (counts.BLOCK > 0 ? "block" : "safe");
+    if (counts.BLOCK > 0) {
+      var worst = findings.filter(function (f) { return f.sev === "BLOCK"; })[0];
+      verdictEl.innerHTML =
+        '<div class="verdict-stamp">DO NOT PUSH</div>' +
+        '<div class="verdict-reason">' + counts.BLOCK + " blocking finding" + (counts.BLOCK === 1 ? "" : "s") + '.' +
+        '<span class="sub">Worst: ' + escapeHtml(worst.msg) + " in " + escapeHtml(worst.path) + '</span></div>';
+    } else {
+      verdictEl.innerHTML =
+        '<div class="verdict-stamp">SAFE TO PUSH</div>' +
+        '<div class="verdict-reason">No blocking findings in ' + filesScanned + ' files scanned.' +
+        (counts.WARN + counts.INFO > 0 ? '<span class="sub">' + (counts.WARN + counts.INFO) + " item" + ((counts.WARN + counts.INFO) === 1 ? "" : "s") + " worth a look below.</span>" : "") +
+        '</div>';
+    }
+
+    statRow.innerHTML =
+      tile("BLOCK", counts.BLOCK, "block") +
+      tile("WARN", counts.WARN, "warn") +
+      tile("INFO", counts.INFO, "info") +
+      tile("FILES SCANNED", filesScanned, "");
+
+    filterRow.innerHTML = "";
+    activeFilter = "ALL";
+    ["ALL", "BLOCK", "WARN", "INFO"].forEach(function (sev) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-chip";
+      btn.setAttribute("aria-pressed", sev === "ALL" ? "true" : "false");
+      btn.textContent = sev === "ALL" ? "All (" + findings.length + ")" : sev + " (" + counts[sev] + ")";
+      btn.addEventListener("click", function () {
+        activeFilter = sev;
+        Array.prototype.forEach.call(filterRow.children, function (c) { c.setAttribute("aria-pressed", c === btn ? "true" : "false"); });
+        renderRows(findings);
+      });
+      filterRow.appendChild(btn);
+    });
+
+    renderRows(findings);
+    resultsEl.hidden = false;
+    if (!findings.length) {
+      resultsEl.querySelector(".table-scroll").style.display = "none";
+    } else {
+      resultsEl.querySelector(".table-scroll").style.display = "";
+    }
+    resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function tile(label, n, cls) {
+    return '<div class="stat-tile ' + cls + '"><div class="n">' + n + '</div><div class="l">' + label + '</div></div>';
+  }
+
+  function renderRows(findings) {
+    var rows = findings.filter(function (f) { return activeFilter === "ALL" || f.sev === activeFilter; });
+    findingsBody.innerHTML = rows.map(function (f) {
+      var loc = escapeHtml(f.path) + (f.line ? ' <span class="ln">:' + f.line + '</span>' : "");
+      var snippet = f.snippet ? '<span class="snippet">' + escapeHtml(f.snippet) + '</span>' : "";
+      return '<tr>' +
+        '<td><span class="sev-pill ' + f.sev + '">' + f.sev + '</span></td>' +
+        '<td class="loc">' + loc + '</td>' +
+        '<td class="finding-msg">' + escapeHtml(f.msg) + snippet + '</td>' +
+        '<td class="finding-fix">' + escapeHtml(f.fix) + '</td>' +
+        '</tr>';
+    }).join("");
+    if (!rows.length) {
+      findingsBody.innerHTML = '<tr><td colspan="4" style="color:var(--ink-muted);padding:1.2rem">No findings in this category.</td></tr>';
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+})();
+</script>
