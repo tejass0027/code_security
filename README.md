@@ -2,6 +2,8 @@
 
 **Check your project for leaked passwords and secret keys before you push it to GitHub.**
 
+**Try it live:** https://tejass0027.github.io/code_security/
+
 It's easy to accidentally upload an API key, a password, or a private settings file to a public GitHub repo, and once it's public, anyone can find it. Scan Bay checks a project folder for these mistakes before they happen.
 
 ## What it looks for
@@ -14,7 +16,7 @@ It's easy to accidentally upload an API key, a password, or a private settings f
 
 ## How to use it
 
-1. Open `scan-bay.html` in any web browser
+1. Open the live link above in any web browser
 2. Drag your project folder onto the page, or click to choose it
 3. Read the results and fix anything it flags before pushing
 
